@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a1628">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MedClin 2026">
+<meta name="description" content="Algoritmos clínicos: Acné, IRAS, EDAS y Deshidratación">
+<link rel="manifest" href="manifest.json">
+<title>MedClin 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060e1f;
+    --surface: #0d1b35;
+    --surface2: #132040;
+    --accent1: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --danger: #ef4444;
+    --warn: #f97316;
+    --success: #10b981;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0d1b35, #132040);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(59,130,246,0.15), transparent 70%);
+    border-radius: 50%;
+  }
+  .header-logo {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+  }
+  .header-title { font-family: 'DM Serif Display', serif; font-size: 18px; color: #fff; }
+  .header-sub { font-size: 11px; color: var(--muted); }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 10px 8px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .nav-btn .icon { font-size: 18px; }
+  .nav-btn.active {
+    color: var(--accent1);
+    border-bottom-color: var(--accent1);
+    background: rgba(59,130,246,0.06);
+  }
+
+  /* Content */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    scroll-behavior: smooth;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .card-title { font-weight: 600; font-size: 14px; color: #fff; }
+  .card-sub { font-size: 11px; color: var(--muted); }
+
+  /* Step / Flow */
+  .flow-step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-content { flex: 1; }
+  .step-title { font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 4px; }
+  .step-desc { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px;
+  }
+  .tag-blue { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+  .tag-yellow { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+  .tag-red { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+  .tag-green { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+  .tag-orange { background: rgba(249,115,22,0.2); color: #fdba74; border: 1px solid rgba(249,115,22,0.3); }
+  .tag-cyan { background: rgba(6,182,212,0.2); color: #67e8f9; border: 1px solid rgba(6,182,212,0.3); }
+
+  /* Treatment grid */
+  .tx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tx-item {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 10px;
+    border: 1px solid var(--border);
+  }
+  .tx-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .tx-value { font-size: 12px; color: #fff; font-weight: 500; line-height: 1.4; }
+
+  /* Alert box */
+  .alert-box {
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .alert-red { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); }
+  .alert-yellow { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); }
+  .alert-green { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); }
+  .alert-blue { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); }
+  .alert-icon { font-size: 18px; flex-shrink: 0; }
+  .alert-title { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+  .alert-red .alert-title { color: #fca5a5; }
+  .alert-yellow .alert-title { color: #fcd34d; }
+  .alert-green .alert-title { color: #6ee7b7; }
+  .alert-blue .alert-title { color: #93c5fd; }
+  .alert-text { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* Calculator */
+  .calc-group { margin-bottom: 16px; }
+  .calc-label {
+    font-size: 12px; font-weight: 600; color: var(--text);
+    margin-bottom: 8px; display: block;
+  }
+  .check-list { display: flex; flex-direction: column; gap: 6px; }
+  .check-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .check-item.checked {
+    background: rgba(59,130,246,0.12);
+    border-color: rgba(59,130,246,0.4);
+  }
+  .check-item.checked.danger {
+    background: rgba(239,68,68,0.12);
+    border-color: rgba(239,68,68,0.4);
+  }
+  .check-box {
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    border: 2px solid var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .check-item.checked .check-box {
+    background: var(--accent1);
+    border-color: var(--accent1);
+    color: #fff;
+  }
+  .check-item.checked.danger .check-box {
+    background: var(--danger);
+    border-color: var(--danger);
+  }
+  .check-text { font-size: 12px; color: var(--text); flex: 1; line-height: 1.4; }
+  .check-weight { font-size: 10px; color: var(--muted); flex-shrink: 0; }
+
+  .result-card {
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 16px;
+    text-align: center;
+  }
+  .result-score { font-family: 'DM Serif Display', serif; font-size: 48px; line-height: 1; }
+  .result-level { font-size: 16px; font-weight: 700; margin: 6px 0; }
+  .result-action { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 12px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(59,130,246,0.35);
+  }
+  .btn-reset {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  /* Section title */
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    margin-top: 4px;
+  }
+
+  /* Severity bar */
+  .severity-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface2);
+    margin: 8px 0;
+    overflow: hidden;
+  }
+  .severity-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  /* Accordion */
+  .accordion-item {
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .accordion-header {
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 13px;
+    color: #fff;
+  }
+  .accordion-arrow { transition: transform 0.2s; font-size: 10px; color: var(--muted); }
+  .accordion-body {
+    display: none;
+    padding: 0 14px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .accordion-item.open .accordion-arrow { transform: rotate(180deg); }
+  .accordion-item.open .accordion-body { display: block; }
+
+  /* Age selector */
+  .age-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .age-tab {
+    flex: 1;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .age-tab.active {
+    background: rgba(59,130,246,0.15);
+    border-color: var(--accent1);
+    color: var(--accent1);
+  }
+
+  /* Scrollbar */
+  .content::-webkit-scrollbar { width: 3px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+  .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Install banner */
+  #install-banner {
+    background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(6,182,212,0.1));
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #install-banner .install-text { flex: 1; font-size: 12px; color: var(--text); line-height: 1.4; }
+  #install-banner strong { color: var(--accent2); }
+  .install-btn {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Floating glow effects */
+  .glow-dot {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.3;
+  }
+
+  /* ===== ACNE WIZARD ===== */
+  .wizard-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .wizard-dot.active { background: var(--accent1); border-color: var(--accent1); width: 20px; border-radius: 4px; }
+  .wizard-dot.done { background: var(--success); border-color: var(--success); }
+  .wizard-question {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: #fff;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  .wizard-hint { font-size: 11px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+  .wizard-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
+  .wizard-option {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .wizard-option:active { transform: scale(0.98); }
+  .wizard-option.selected { border-color: var(--accent1); background: rgba(59,130,246,0.12); }
+  .wizard-option.multi-opt.selected { border-color: var(--accent2); background: rgba(6,182,212,0.1); }
+  .wizard-option .opt-icon {
+    font-size: 22px; flex-shrink: 0;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px; background: var(--surface);
+  }
+  .wizard-option .opt-label { font-weight: 600; font-size: 13px; color: #fff; }
+  .wizard-option .opt-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .wizard-option .opt-check {
+    margin-left: auto;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+  .wizard-option.selected .opt-check { background: var(--accent1); border-color: var(--accent1); color: #fff; }
+  .wizard-nav { display: flex; gap: 10px; margin-top: 16px; }
+  .btn-back {
+    flex: 0 0 48px; height: 48px;
+    border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--muted);
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-next {
+    flex: 1; height: 48px;
+    border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(59,130,246,0.3);
+    opacity: 0.5; pointer-events: none;
+  }
+  .btn-next.ready { opacity: 1; pointer-events: all; }
+  .weight-input-wrap {
+    background: var(--surface2); border: 2px solid var(--border);
+    border-radius: 14px; padding: 16px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .weight-input-wrap.active-input { border-color: var(--accent1); }
+  .weight-input {
+    flex: 1; background: var(--surface); border: none;
+    border-radius: 10px; padding: 12px 14px;
+    font-family: 'DM Serif Display', serif; font-size: 28px;
+    color: #fff; text-align: center; outline: none; width: 100%;
+    -moz-appearance: textfield;
+  }
+  .weight-input::-webkit-inner-spin-button, .weight-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .weight-unit { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .weight-btn {
+    width: 42px; height: 42px; border-radius: 10px; border: none;
+    background: var(--accent1); color: #fff; font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .dose-calc {
+    background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 12px; padding: 12px 14px; margin-top: 10px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .dose-item { flex: 1; min-width: 100px; }
+  .dose-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .dose-value { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--accent2); }
+  .dose-sub { font-size: 10px; color: var(--muted); }
+  .result-section {
+    background: var(--surface); border-radius: 16px;
+    border: 1px solid var(--border); overflow: hidden; margin-bottom: 12px;
+  }
+  .result-header { padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+  .result-body { padding: 0 16px 14px; }
+  .rx-line {
+    background: var(--surface2); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 8px; border-left: 3px solid var(--accent1);
+  }
+  .rx-drug { font-weight: 700; font-size: 13px; color: #fff; }
+  .rx-detail { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .rx-line.rx-green { border-left-color: var(--success); }
+  .rx-line.rx-yellow { border-left-color: var(--accent3); }
+  .rx-line.rx-red { border-left-color: var(--danger); }
+  .rx-line.rx-cyan { border-left-color: var(--accent2); }
+  .warn-box {
+    background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+    font-size: 12px; color: #fca5a5; line-height: 1.5;
+  }
+  .info-box {
+    background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+    font-size: 12px; color: #93c5fd; line-height: 1.5;
+  }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .wizard-anim { animation: fadeSlideIn 0.25s ease; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">⚕️</div>
+  <div>
+    <div class="header-title">MedClin 2026</div>
+    <div class="header-sub">Algoritmos clínicos • Medicina general</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('acne')" id="tab-acne">
+    <span class="icon">🧴</span>Acné
+  </button>
+  <button class="nav-btn" onclick="showPage('iras')" id="tab-iras">
+    <span class="icon">🫁</span>IRAS
+  </button>
+  <button class="nav-btn" onclick="showPage('edas')" id="tab-edas">
+    <span class="icon">🦠</span>EDAS
+  </button>
+  <button class="nav-btn" onclick="showPage('deshid')" id="tab-deshid">
+    <span class="icon">💧</span>Deshid.
+  </button>
+</nav>
+
+<div class="content">
+
+  <!-- ACNÉ PAGE — CALCULADORA INTERACTIVA -->
+  <div class="page active" id="page-acne">
+    <div id="install-banner" style="display:none">
+      <div class="install-text">📲 <strong>Instalar como app</strong> — Toca para añadir a tu pantalla de inicio</div>
+      <button class="install-btn" onclick="installPWA()">Instalar</button>
+    </div>
+
+    <!-- WIZARD CONTAINER -->
+    <div id="acne-wizard">
+
+      <!-- PROGRESS BAR -->
+      <div style="background:var(--surface); border-radius:12px; padding:14px 16px; margin-bottom:14px; border:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.06em;">Calculadora Acné 2026</span>
+          <span id="acne-step-label" style="font-size:11px; color:var(--accent2); font-weight:700;">Paso 1 de 5</span>
+        </div>
+        <div style="height:5px; background:var(--surface2); border-radius:3px; overflow:hidden;">
+          <div id="acne-progress-bar" style="height:100%; width:20%; background:linear-gradient(90deg,var(--accent1),var(--accent2)); border-radius:3px; transition:width 0.4s ease;"></div>
+        </div>
+        <!-- Breadcrumb dots -->
+        <div style="display:flex; gap:6px; margin-top:10px; justify-content:center;" id="acne-dots"></div>
+      </div>
+
+      <!-- STEPS -->
+      <div id="acne-step-content"></div>
+
+    </div>
+
+    <!-- RESULT PANEL -->
+    <div id="acne-result-panel" style="display:none;"></div>
+
+  </div>
+
+  <!-- IRAS PAGE -->
+  <div class="page" id="page-iras">
+    <div class="card" style="background: linear-gradient(135deg, #0d1b35, #132040); border-color: rgba(6,182,212,0.2);">
+      <div style="font-family: 'DM Serif Display', serif; font-size: 20px; color: #fff; margin-bottom: 4px;">Calculadora IRAS</div>
+      <div style="font-size: 11px; color: var(--muted);">Signos de alarma · Infecciones Respiratorias Agudas</div>
+    </div>
+
+    <div class="age-tabs" id="iras-age-tabs">
+      <div class="age-tab active" onclick="setIrasAge('menor2', this)">0–2 años</div>
+      <div class="age-tab" onclick="setIrasAge('2a5', this)">2–5 años</div>
+      <div class="age-tab" onclick="setIrasAge('mayor5', this)">≥5 años</div>
+    </div>
+
+    <div class="calc-group">
+      <span class="calc-label">🚨 Signos de ALARMA (marcar los presentes)</span>
+      <div class="check-list" id="iras-checks"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="calcIras()">📊 Calcular Riesgo</button>
+    <button class="btn btn-reset" onclick="resetIras()">↺ Limpiar</button>
+
+    <div id="iras-result" style="display:none"></div>
+
+    <div class="divider"></div>
+
+    <div class="section-title">REFERENCIA RÁPIDA — CLASIFICACIÓN IMCI / AIEPI 2025</div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <span>🟢 IRA Sin Signos de Alarma</span><span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <strong style="color:#6ee7b7">Manejo ambulatorio:</strong><br>
+        • Continuar lactancia/alimentación<br>
+        • Líquidos abundantes<br>
+        • Paracetamol 15mg/kg/dosis c/6h si fiebre &gt;38.5°C<br>
+        • No antibióticos en IRA viral<br>
+        • Control en 48h o antes si empeora<br>
+        • Signos de retorno bien explicados a cuidadores
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <span>🟡 Neumonía No Grave</span><span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <strong style="color:#fcd34d">Criterios:</strong> Taquipnea + tos/dificultad respiratoria SIN signos de gravedad<br><br>
+        <strong style="color:#fcd34d">Tratamiento:</strong><br>
+        • Amoxicilina 90mg/kg/día c/8-12h × 5 días (niños)<br>
+        • Amoxicilina 500mg c/8h × 7 días (adultos)<br>
+        • Control en 48 horas obligatorio<br>
+        • Referir si no mejora en 48h
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <span>🔴 Neumonía Grave — HOSPITALIZAR</span><span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <strong style="color:#fca5a5">Cualquier signo de alarma grave = hospitalización inmediata</strong><br><br>
+        • O₂ si SatO₂ &lt;90% (cánula/mascarilla)<br>
+        • Ampicilina IV 50mg/kg/dosis c/6h<br>
+        • Si sospecha atípica: + azitromicina<br>
+        • Monitoreo continuo de signos vitales<br>
+        • Hidratación IV si no tolera VO
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <span>📏 Frecuencias Respiratorias Normales</span><span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <table style="width:100%; font-size:12px; border-collapse:collapse;">
+          <tr style="color:var(--muted)"><td style="padding:4px 0">Edad</td><td>FR Normal</td><td style="color:#fca5a5">Taquipnea</td></tr>
+          <tr><td style="padding:4px 0">&lt;2 meses</td><td>&lt;60/min</td><td style="color:#fca5a5">≥60/min</td></tr>
+          <tr><td style="padding:4px 0">2–12 meses</td><td>&lt;50/min</td><td style="color:#fca5a5">≥50/min</td></tr>
+          <tr><td style="padding:4px 0">1–5 años</td><td>&lt;40/min</td><td style="color:#fca5a5">≥40/min</td></tr>
+          <tr><td style="padding:4px 0">≥5 años</td><td>&lt;30/min</td><td style="color:#fca5a5">≥30/min</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDAS PAGE -->
+  <div class="page" id="page-edas">
+    <div class="card" style="background: linear-gradient(135deg, #0d1b35, #132040); border-color: rgba(245,158,11,0.2);">
+      <div style="font-family: 'DM Serif Display', serif; font-size: 20px; color: #fff; margin-bottom: 4px;">Calculadora EDAS</div>
+      <div style="font-size: 11px; color: var(--muted);">Signos de alarma · Enfermedades Diarreicas Agudas</div>
+    </div>
+
+    <div class="calc-group">
+      <span class="calc-label">⚠️ Marcar signos presentes</span>
+      <div class="check-list" id="edas-checks"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="calcEdas()">📊 Calcular Riesgo</button>
+    <button class="btn btn-reset" onclick="resetEdas()">↺ Limpiar</button>
+
+    <div id="edas-result" style="display:none"></div>
+
+    <div class="divider"></div>
+
+    <div class="section-title">PLAN DE TRATAMIENTO OMS / SSA 2025</div>
+
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <span>🅰 Plan A — Diarrea sin deshidratación</span><span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <strong style="color:#6ee7b7">En casa:</strong><br>
+        • SRO 50-100ml tras cada deposición líquida<br>
+        • &lt;2 años: 50-100ml por deposición<br>
+        • 2-10 años: 100-200ml por deposición<br>
+        • &gt;10 años: tanto como desee<br>
+        • Continuar alimentación habitual<br>
+        • Zinc elemental 20mg/día × 10-14 días (≥6 meses)<br>
+        • Zinc 10mg/día × 10-14 días (&lt;6 meses)<br>
+        • Signos de retorno al cuidador
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <span>🅱 Plan B — Deshidratación moderada</span><span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <strong style="color:#fcd34d">Rehidratación oral supervisada (4 horas):</strong><br>
+        • SRO 75ml/kg en 4 horas<br>
+        • Revalorar cada hora<br>
+        • Si vómito: esperar 10 min y dar lentamente<br>
+        • Si no mejora o empeora → Plan C<br>
+        • Zinc al completar rehidratación<br>
+        • Reiniciar alimentación tras rehidratación
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <span>🅲 Plan C — Deshidratación grave (hospitalizar)</span><span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <strong style="color:#fca5a5">Líquidos IV inmediatos:</strong><br>
+        • Hartmann o SSN 0.9%<br>
+        • &lt;12 meses: 30ml/kg en 1h → luego 70ml/kg en 5h<br>
+        • ≥12 meses: 30ml/kg en 30min → luego 70ml/kg en 2.5h<br>
+        • Revalorar c/15-30 min<br>
+        • Iniciar SRO cuando tolere VO<br>
+        • Corregir electrolitos (Na⁺, K⁺, HCO₃⁻)
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <span>💊 Antibióticos en diarrea (indicaciones)</span><span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <strong style="color:#93c5fd">Solo indicados en:</strong><br>
+        • Disentería (sangre en heces): TMP-SMX o ciprofloxacino<br>
+        • Cólera: doxiciclina 300mg dosis única (adultos)<br>
+        • Giardia: metronidazol 250mg c/8h × 5 días<br>
+        • E. histolytica: metronidazol 750mg c/8h × 5-10 días<br><br>
+        <strong style="color:#fca5a5">NO dar antibióticos en diarrea acuosa aguda sin criterios</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESHIDRATACIÓN PAGE -->
+  <div class="page" id="page-deshid">
+    <div class="card" style="background: linear-gradient(135deg, #0d1b35, #132040); border-color: rgba(96,165,250,0.2);">
+      <div style="font-family: 'DM Serif Display', serif; font-size: 20px; color: #fff; margin-bottom: 4px;">Signos de Deshidratación</div>
+      <div style="font-size: 11px; color: var(--muted);">Escala clínica de gravedad · OMS / ESPGHAN 2024</div>
+    </div>
+
+    <div class="calc-group">
+      <span class="calc-label">🩺 Evaluación clínica — Marcar hallazgos</span>
+      <div class="check-list" id="deshid-checks"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="calcDeshid()">📊 Clasificar Deshidratación</button>
+    <button class="btn btn-reset" onclick="resetDeshid()">↺ Limpiar</button>
+
+    <div id="deshid-result" style="display:none"></div>
+
+    <div class="divider"></div>
+
+    <div class="section-title">ESCALA DE DESHIDRATACIÓN (CDS) — TABLA RÁPIDA</div>
+    <div class="card">
+      <table style="width:100%; font-size:11px; border-collapse:collapse; line-height:1.6;">
+        <thead>
+          <tr style="color:var(--muted); border-bottom: 1px solid var(--border);">
+            <td style="padding:6px 4px">Signo</td>
+            <td style="padding:6px 4px; text-align:center;">Leve</td>
+            <td style="padding:6px 4px; text-align:center;">Moderada</td>
+            <td style="padding:6px 4px; text-align:center;">Grave</td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 4px">Estado general</td>
+            <td style="padding:5px 4px;text-align:center;color:#6ee7b7">Normal</td>
+            <td style="padding:5px 4px;text-align:center;color:#fcd34d">Irritable</td>
+            <td style="padding:5px 4px;text-align:center;color:#fca5a5">Letárgico</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 4px">Fontanela</td>
+            <td style="padding:5px 4px;text-align:center;color:#6ee7b7">Normal</td>
+            <td style="padding:5px 4px;text-align:center;color:#fcd34d">Hundida</td>
+            <td style="padding:5px 4px;text-align:center;color:#fca5a5">Muy hundida</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 4px">Ojos</td>
+            <td style="padding:5px 4px;text-align:center;color:#6ee7b7">Normal</td>
+            <td style="padding:5px 4px;text-align:center;color:#fcd34d">Hundidos</td>
+            <td style="padding:5px 4px;text-align:center;color:#fca5a5">Muy hundidos</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 4px">Mucosas</td>
+            <td style="padding:5px 4px;text-align:center;color:#6ee7b7">Húmedas</td>
+            <td style="padding:5px 4px;text-align:center;color:#fcd34d">Secas</td>
+            <td style="padding:5px 4px;text-align:center;color:#fca5a5">Muy secas</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 4px">Lágrimas</td>
+            <td style="padding:5px 4px;text-align:center;color:#6ee7b7">Presentes</td>
+            <td style="padding:5px 4px;text-align:center;color:#fcd34d">Disminuidas</td>
+            <td style="padding:5px 4px;text-align:center;color:#fca5a5">Ausentes</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 4px">Signo de pliegue</td>
+            <td style="padding:5px 4px;text-align:center;color:#6ee7b7">&lt;2 seg</td>
+            <td style="padding:5px 4px;text-align:center;color:#fcd34d">2 seg</td>
+            <td style="padding:5px 4px;text-align:center;color:#fca5a5">&gt;2 seg</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:5px 4px">Diuresis</td>
+            <td style="padding:5px 4px;text-align:center;color:#6ee7b7">Normal</td>
+            <td style="padding:5px 4px;text-align:center;color:#fcd34d">Disminuida</td>
+            <td style="padding:5px 4px;text-align:center;color:#fca5a5">Oliguria/anuria</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 4px">Pérdida peso</td>
+            <td style="padding:5px 4px;text-align:center;color:#6ee7b7">&lt;5%</td>
+            <td style="padding:5px 4px;text-align:center;color:#fcd34d">5–10%</td>
+            <td style="padding:5px 4px;text-align:center;color:#fca5a5">&gt;10%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="alert-box alert-red" style="margin-top:0">
+      <span class="alert-icon">🆘</span>
+      <div>
+        <div class="alert-title">SIGNOS DE CHOQUE — UCI inmediata</div>
+        <div class="alert-text">Pulso débil o ausente · Llenado capilar &gt;3 seg · Extremidades frías · Hipotensión · Alteración de consciencia · Respiración acidótica (Kussmaul)</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============ DATA ============
+const irasData = {
+  menor2: [
+    { text: "Incapacidad para beber o mamar", danger: true, weight: 3 },
+    { text: "Convulsiones presentes o recientes", danger: true, weight: 3 },
+    { text: "Letargo o inconsciencia", danger: true, weight: 3 },
+    { text: "Estridor en reposo", danger: true, weight: 3 },
+    { text: "Cianosis central (labios/lengua azules)", danger: true, weight: 3 },
+    { text: "SatO₂ <90% o cianosis periférica", danger: true, weight: 3 },
+    { text: "Tiraje subcostal severo o retracción xifoidea", danger: false, weight: 2 },
+    { text: "Aleteo nasal", danger: false, weight: 2 },
+    { text: "Quejido espiratorio", danger: false, weight: 2 },
+    { text: "Fiebre >38.5°C (en <2 meses = ALARMA)", danger: false, weight: 2 },
+    { text: "Taquipnea (FR ≥60 en <2m; ≥50 en 2-12m)", danger: false, weight: 1 },
+    { text: "Fiebre >3 días sin foco", danger: false, weight: 1 },
+  ],
+  '2a5': [
+    { text: "Incapacidad para beber", danger: true, weight: 3 },
+    { text: "Convulsiones", danger: true, weight: 3 },
+    { text: "Letargo o inconsciencia", danger: true, weight: 3 },
+    { text: "Estridor en reposo", danger: true, weight: 3 },
+    { text: "Cianosis central", danger: true, weight: 3 },
+    { text: "SatO₂ <90%", danger: true, weight: 3 },
+    { text: "Tiraje subcostal severo", danger: false, weight: 2 },
+    { text: "Aleteo nasal o quejido", danger: false, weight: 2 },
+    { text: "Taquipnea (FR ≥40/min)", danger: false, weight: 1 },
+    { text: "Fiebre >5 días o >39°C sin foco", danger: false, weight: 1 },
+    { text: "Dificultad para hablar o comer por dolor", danger: false, weight: 1 },
+  ],
+  mayor5: [
+    { text: "Alteración del estado de consciencia", danger: true, weight: 3 },
+    { text: "Cianosis o SatO₂ <90%", danger: true, weight: 3 },
+    { text: "Frecuencia respiratoria ≥30/min", danger: false, weight: 2 },
+    { text: "PA sistólica <90 mmHg", danger: true, weight: 3 },
+    { text: "Infiltrado bilateral / multilobar (sospecha)", danger: false, weight: 2 },
+    { text: "Necesidad de soporte respiratorio", danger: true, weight: 3 },
+    { text: "Temperatura <35°C o >40°C", danger: false, weight: 2 },
+    { text: "FC >125/min en reposo", danger: false, weight: 1 },
+    { text: "Vómito persistente que impide tratamiento VO", danger: false, weight: 1 },
+    { text: "Enfermedad de base (inmunocompromiso, etc.)", danger: false, weight: 1 },
+  ]
+};
+
+const edasData = [
+  { text: "Sangre en las heces (disentería)", danger: true, weight: 3 },
+  { text: "Vómito persistente (no tolera líquidos)", danger: true, weight: 3 },
+  { text: "Letargo, inconsciencia o convulsiones", danger: true, weight: 3 },
+  { text: "Ojos hundidos / llanto sin lágrimas", danger: false, weight: 2 },
+  { text: "No bebe o bebe con muy poca avidez", danger: true, weight: 3 },
+  { text: "Signo de pliegue cutáneo positivo (>2 seg)", danger: false, weight: 2 },
+  { text: "Fontanela hundida (lactantes)", danger: false, weight: 2 },
+  { text: "Mucosas muy secas", danger: false, weight: 2 },
+  { text: ">10 deposiciones líquidas en 24h", danger: false, weight: 2 },
+  { text: "Fiebre >39°C", danger: false, weight: 1 },
+  { text: "Cólicos abdominales intensos", danger: false, weight: 1 },
+  { text: "Oliguria o anuria ≥8 horas", danger: false, weight: 2 },
+  { text: "Diarrea en menor de 2 meses", danger: true, weight: 3 },
+];
+
+const deshidData = [
+  { text: "Letargo o inconsciencia", danger: true, weight: 4 },
+  { text: "Ojos muy hundidos con llanto sin lágrimas", danger: true, weight: 3 },
+  { text: "Boca y lengua muy secas, sin saliva", danger: false, weight: 2 },
+  { text: "Signo de pliegue >2 segundos", danger: false, weight: 2 },
+  { text: "Fontanela anterior hundida (lactantes)", danger: false, weight: 2 },
+  { text: "Extremidades frías o marmóreas", danger: true, weight: 3 },
+  { text: "Pulso débil, rápido o imperceptible", danger: true, weight: 4 },
+  { text: "Llenado capilar >3 segundos", danger: true, weight: 3 },
+  { text: "Anuria u oliguria severa (≥8h sin orinar)", danger: false, weight: 2 },
+  { text: "Taquicardia (FC >150 lactante / >130 niño)", danger: false, weight: 2 },
+  { text: "Irritabilidad o llanto inconsolable", danger: false, weight: 1 },
+  { text: "Sed intensa (bebe con avidez)", danger: false, weight: 1 },
+  { text: "Ojos levemente hundidos / lágrimas disminuidas", danger: false, weight: 1 },
+];
+
+// ============ STATE ============
+let currentIrasAge = 'menor2';
+
+// ============ RENDER CHECKS ============
+function renderChecks(containerId, data) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = data.map((item, i) => `
+    <div class="check-item${item.danger ? '' : ''}" onclick="toggleCheck(this, ${item.danger})" data-weight="${item.weight}" data-danger="${item.danger}">
+      <div class="check-box">✓</div>
+      <span class="check-text">${item.text}</span>
+      <span class="check-weight">${item.danger ? '⚡' : '+'+ item.weight}</span>
+    </div>
+  `).join('');
+}
+
+function toggleCheck(el, isDanger) {
+  el.classList.toggle('checked');
+  if (isDanger) el.classList.toggle('danger');
+}
+
+// ============ IRAS ============
+function setIrasAge(age, tab) {
+  currentIrasAge = age;
+  document.querySelectorAll('#iras-age-tabs .age-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  renderChecks('iras-checks', irasData[age]);
+  document.getElementById('iras-result').style.display = 'none';
+}
+
+function calcIras() {
+  const checks = document.querySelectorAll('#iras-checks .check-item.checked');
+  let totalWeight = 0, hasCritical = false;
+  checks.forEach(c => {
+    totalWeight += parseInt(c.dataset.weight);
+    if (c.dataset.danger === 'true') hasCritical = true;
+  });
+
+  let level, color, bg, action, icon;
+  if (hasCritical || totalWeight >= 6) {
+    level = 'ALARMA GRAVE'; color = '#fca5a5'; bg = 'rgba(239,68,68,0.15)'; icon = '🔴';
+    action = 'HOSPITALIZACIÓN INMEDIATA. Estabilizar vía aérea. Oxígeno si SatO₂ <90%. Referencia urgente a 2° nivel. Notificar al familiar.';
+  } else if (totalWeight >= 3) {
+    level = 'ALARMA MODERADA'; color = '#fcd34d'; bg = 'rgba(245,158,11,0.12)'; icon = '🟡';
+    action = 'Evaluación médica urgente (horas). Antibiótico sistémico según sospecha. Vigilancia estrecha. Considerar hospitalización.';
+  } else if (totalWeight >= 1) {
+    level = 'LEVE — ATENCIÓN AMBULATORIA'; color = '#6ee7b7'; bg = 'rgba(16,185,129,0.1)'; icon = '🟢';
+    action = 'Manejo en casa con medidas de soporte. Control en 48h. Educar signos de retorno al cuidador. Sin antibióticos en IRA viral.';
+  } else {
+    level = 'SIN SIGNOS DE ALARMA'; color = '#6ee7b7'; bg = 'rgba(16,185,129,0.1)'; icon = '✅';
+    action = 'IRA leve. Manejo en casa. Líquidos, continuar lactancia, control si empeora.';
+  }
+
+  const result = document.getElementById('iras-result');
+  result.style.display = 'block';
+  result.innerHTML = `
+    <div class="result-card" style="background:${bg}; border: 1px solid ${color}40; margin-top:16px">
+      <div style="font-size:32px">${icon}</div>
+      <div class="result-score" style="color:${color}; font-size:28px; margin-top:8px">${level}</div>
+      <div style="font-size:12px; color:${color}; opacity:0.8; margin:4px 0">Puntaje: ${totalWeight} | ${checks.length} signo(s) marcado(s)</div>
+      <div class="result-action">${action}</div>
+    </div>
+  `;
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetIras() {
+  document.querySelectorAll('#iras-checks .check-item').forEach(c => c.classList.remove('checked', 'danger'));
+  document.getElementById('iras-result').style.display = 'none';
+}
+
+// ============ EDAS ============
+function calcEdas() {
+  const checks = document.querySelectorAll('#edas-checks .check-item.checked');
+  let totalWeight = 0, hasCritical = false;
+  checks.forEach(c => {
+    totalWeight += parseInt(c.dataset.weight);
+    if (c.dataset.danger === 'true') hasCritical = true;
+  });
+
+  let level, color, bg, action, plan, icon;
+  if (hasCritical || totalWeight >= 7) {
+    level = 'ALARMA GRAVE — HOSPITALIZAR'; color = '#fca5a5'; bg = 'rgba(239,68,68,0.15)'; icon = '🔴';
+    plan = 'Plan C'; action = 'Rehidratación IV inmediata. Hospitalización. Signos de alarma críticos presentes.';
+  } else if (totalWeight >= 4) {
+    level = 'DESHIDRATACIÓN MODERADA'; color = '#fcd34d'; bg = 'rgba(245,158,11,0.12)'; icon = '🟡';
+    plan = 'Plan B'; action = 'Rehidratación oral supervisada 75ml/kg en 4 horas. Revalorar. Zinc. Si no mejora → hospitalizar.';
+  } else if (totalWeight >= 1) {
+    level = 'DIARREA SIN DESHIDRATACIÓN'; color = '#6ee7b7'; bg = 'rgba(16,185,129,0.1)'; icon = '🟢';
+    plan = 'Plan A'; action = 'Manejo en casa. SRO después de cada deposición. Zinc 10-20mg/día × 10-14 días. Continuar alimentación.';
+  } else {
+    level = 'SIN SIGNOS DE ALARMA'; color = '#6ee7b7'; bg = 'rgba(16,185,129,0.1)'; icon = '✅';
+    plan = 'Plan A'; action = 'EDA leve sin deshidratación. Plan A domiciliario.';
+  }
+
+  const result = document.getElementById('edas-result');
+  result.style.display = 'block';
+  result.innerHTML = `
+    <div class="result-card" style="background:${bg}; border: 1px solid ${color}40; margin-top:16px">
+      <div style="font-size:32px">${icon}</div>
+      <div class="result-score" style="color:${color}; font-size:24px; margin-top:8px">${level}</div>
+      <div style="font-size:14px; font-weight:700; color:${color}; margin:6px 0">→ ${plan} OMS</div>
+      <div class="result-action">${action}</div>
+    </div>
+  `;
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetEdas() {
+  document.querySelectorAll('#edas-checks .check-item').forEach(c => c.classList.remove('checked', 'danger'));
+  document.getElementById('edas-result').style.display = 'none';
+}
+
+// ============ DESHIDRATACIÓN ============
+function calcDeshid() {
+  const checks = document.querySelectorAll('#deshid-checks .check-item.checked');
+  let totalWeight = 0, hasCritical = false;
+  checks.forEach(c => {
+    totalWeight += parseInt(c.dataset.weight);
+    if (c.dataset.danger === 'true') hasCritical = true;
+  });
+
+  let level, color, bg, action, pct, icon;
+  if (hasCritical || totalWeight >= 8) {
+    level = 'DESHIDRATACIÓN GRAVE + CHOQUE'; color = '#fca5a5'; bg = 'rgba(239,68,68,0.15)'; icon = '🆘';
+    pct = '>10%'; action = 'EMERGENCIA. Plan C: líquidos IV inmediatos. UCI pediátrica/adultos. Corrección electrolítica. Monitoreo continuo.';
+  } else if (totalWeight >= 4) {
+    level = 'DESHIDRATACIÓN GRAVE'; color = '#f97316'; bg = 'rgba(249,115,22,0.12)'; icon = '🔴';
+    pct = '7–10%'; action = 'Hospitalización urgente. Plan C si no tolera VO. Si tolera: Plan B intensivo. Vigilancia estrecha.';
+  } else if (totalWeight >= 2) {
+    level = 'DESHIDRATACIÓN MODERADA'; color = '#fcd34d'; bg = 'rgba(245,158,11,0.12)'; icon = '🟡';
+    pct = '5–7%'; action = 'Plan B: SRO 75ml/kg en 4h supervisado. Revalorar horario. Zinc. Referir si no mejora.';
+  } else if (totalWeight >= 1) {
+    level = 'DESHIDRATACIÓN LEVE'; color = '#6ee7b7'; bg = 'rgba(16,185,129,0.1)'; icon = '🟢';
+    pct = '<5%'; action = 'Plan A domiciliario. SRO frecuente. Continuar alimentación. Educar signos de retorno.';
+  } else {
+    level = 'SIN DESHIDRATACIÓN'; color = '#6ee7b7'; bg = 'rgba(16,185,129,0.1)'; icon = '✅';
+    pct = '0%'; action = 'Sin evidencia de deshidratación clínica. Continuar Plan A preventivo.';
+  }
+
+  const result = document.getElementById('deshid-result');
+  result.style.display = 'block';
+  result.innerHTML = `
+    <div class="result-card" style="background:${bg}; border: 1px solid ${color}40; margin-top:16px">
+      <div style="font-size:32px">${icon}</div>
+      <div class="result-score" style="color:${color}; font-size:22px; margin-top:8px">${level}</div>
+      <div style="font-size:13px; color:${color}; opacity:0.8; margin:4px 0">Pérdida estimada: ${pct} peso corporal</div>
+      <div class="result-action">${action}</div>
+    </div>
+  `;
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetDeshid() {
+  document.querySelectorAll('#deshid-checks .check-item').forEach(c => c.classList.remove('checked', 'danger'));
+  document.getElementById('deshid-result').style.display = 'none';
+}
+
+// ============ NAV ============
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('tab-' + page).classList.add('active');
+  document.querySelector('.content').scrollTop = 0;
+}
+
+function toggleAccordion(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// ============ PWA INSTALL ============
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-banner').style.display = 'none';
+    });
+  }
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+// ============================================================
+// ACNE WIZARD — CALCULADORA INTERACTIVA
+// ============================================================
+const TOTAL_STEPS = 5;
+let acneState = {
+  step: 1,
+  sexo: null,         // 'm' | 'f'
+  tipo: null,         // 'no_inflam' | 'inflam_leve' | 'inflam_mod' | 'nodulo'
+  gravedad: null,     // 'leve' | 'moderado' | 'severo'
+  extras: [],         // flags: 'embarazada', 'mayor12', 'falloTrat', 'cicatrices', 'sop', 'isotret_previa'
+  peso: null,         // kg (para dosis isotretinoína)
+};
+
+function initAcneWizard() {
+  acneState = { step: 1, sexo: null, tipo: null, gravedad: null, extras: [], peso: null };
+  renderAcneStep();
+}
+
+function updateDots() {
+  const container = document.getElementById('acne-dots');
+  if (!container) return;
+  let html = '';
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    let cls = 'wizard-dot';
+    if (i === acneState.step) cls += ' active';
+    else if (i < acneState.step) cls += ' done';
+    html += `<div class="${cls}"></div>`;
+  }
+  container.innerHTML = html;
+  document.getElementById('acne-step-label').textContent = `Paso ${acneState.step} de ${TOTAL_STEPS}`;
+  document.getElementById('acne-progress-bar').style.width = `${(acneState.step / TOTAL_STEPS) * 100}%`;
+}
+
+function renderAcneStep() {
+  updateDots();
+  const content = document.getElementById('acne-step-content');
+  content.className = 'wizard-anim';
+
+  let html = '';
+  if (acneState.step === 1) {
+    html = buildStep({
+      question: '¿Cuál es el sexo biológico del paciente?',
+      hint: 'Necesario para considerar opciones hormonales y teratogenicidad.',
+      type: 'single',
+      id: 'sexo',
+      options: [
+        { val: 'm', icon: '👨', label: 'Masculino', sub: '' },
+        { val: 'f', icon: '👩', label: 'Femenino', sub: 'Se evaluarán opciones hormonales' },
+      ]
+    });
+  } else if (acneState.step === 2) {
+    html = buildStep({
+      question: '¿Qué tipo de lesiones predominan?',
+      hint: 'Inspección visual de la zona afectada.',
+      type: 'single',
+      id: 'tipo',
+      options: [
+        { val: 'no_inflam', icon: '⬜', label: 'Solo comedones', sub: 'Puntos negros (abiertos) y/o blancos (cerrados), sin enrojecimiento' },
+        { val: 'inflam_leve', icon: '🟡', label: 'Pápulas / Pústulas leves', sub: 'Lesiones rojas o con pus, pocas (&lt;20 en cara)' },
+        { val: 'inflam_mod', icon: '🟠', label: 'Pápulas / Pústulas moderadas-severas', sub: '20-50+ lesiones, posibles nódulos pequeños' },
+        { val: 'nodulo', icon: '🔴', label: 'Nódulos y/o quistes', sub: 'Lesiones profundas, dolorosas, &gt;5mm, posibles cicatrices' },
+      ]
+    });
+  } else if (acneState.step === 3) {
+    html = buildStep({
+      question: '¿Cuál es la extensión y gravedad clínica?',
+      hint: 'Considera cara, tórax, espalda y presencia de cicatrices.',
+      type: 'single',
+      id: 'gravedad',
+      options: [
+        { val: 'leve', icon: '🟢', label: 'Leve', sub: 'Lesiones localizadas, sin cicatrices, sin impacto emocional significativo' },
+        { val: 'moderado', icon: '🟡', label: 'Moderado', sub: 'Lesiones múltiples, alguna cicatriz, impacto en calidad de vida' },
+        { val: 'severo', icon: '🔴', label: 'Severo', sub: 'Lesiones generalizadas, cicatrices activas, alto impacto psicosocial' },
+      ]
+    });
+  } else if (acneState.step === 4) {
+    // Multi-select extras
+    const opts = [
+      { val: 'falloTrat', icon: '❌', label: 'Fallo a tratamientos previos', sub: '≥2 líneas sin respuesta adecuada' },
+      { val: 'cicatrices', icon: '🩹', label: 'Cicatrices activas o progresivas', sub: 'Atróficas, hipertróficas o queloideanas' },
+      { val: 'sop', icon: '⚡', label: 'Sospecha de SOP / hiperandrogenismo', sub: 'Solo en mujeres: acné + hirsutismo + irregularidades menstruales' },
+      { val: 'mayor12', icon: '👶', label: 'Paciente ≥12 años', sub: 'Activa para calcular dosis de isotretinoína' },
+      ...(acneState.sexo === 'f' ? [
+        { val: 'embarazada', icon: '🤰', label: 'Posible embarazo o en lactancia', sub: 'Contraindica varios fármacos' },
+      ] : []),
+      { val: 'isotret_previa', icon: '💊', label: 'Isotretinoína previa', sub: 'Considerado en decisión de retratamiento' },
+    ];
+    html = `
+      <div class="card" style="border:none; background:transparent; padding:0;">
+        <div class="wizard-question">Factores adicionales del paciente</div>
+        <div class="wizard-hint">Selecciona todos los que apliquen (puede ser ninguno).</div>
+        <div class="wizard-options" id="extras-opts">
+          ${opts.map(o => `
+            <div class="wizard-option multi-opt ${acneState.extras.includes(o.val) ? 'selected' : ''}"
+                 onclick="toggleExtra('${o.val}', this)" data-val="${o.val}">
+              <div class="opt-icon">${o.icon}</div>
+              <div><div class="opt-label">${o.label}</div><div class="opt-sub">${o.sub}</div></div>
+              <div class="opt-check" style="border-radius:4px;">${acneState.extras.includes(o.val) ? '✓' : ''}</div>
+            </div>`).join('')}
+        </div>
+        <div class="wizard-nav">
+          <button class="btn-back" onclick="acneBack()">←</button>
+          <button class="btn-next ready" onclick="acneNext()">Continuar →</button>
+        </div>
+      </div>`;
+  } else if (acneState.step === 5) {
+    const needsPeso = acneState.tipo === 'nodulo' || acneState.gravedad === 'severo' || acneState.extras.includes('falloTrat');
+    html = `
+      <div class="card" style="border:none; background:transparent; padding:0;">
+        <div class="wizard-question">${needsPeso ? 'Peso del paciente' : 'Confirmar y calcular'}</div>
+        <div class="wizard-hint">${needsPeso ? 'Para calcular dosis de isotretinoína y dosis acumulada óptima.' : 'Opcional: ingresa el peso para cálculo de dosis exactas.'}</div>
+        <div class="weight-input-wrap" id="w-wrap" onclick="document.getElementById('peso-input').focus()">
+          <button class="weight-btn" onclick="event.stopPropagation(); adjPeso(-5)">−</button>
+          <div style="flex:1; text-align:center;">
+            <input class="weight-input" type="number" id="peso-input" placeholder="—" min="10" max="200"
+              value="${acneState.peso || ''}"
+              oninput="acneState.peso=parseFloat(this.value)||null; updateDoseCalc(); document.getElementById('w-wrap').classList.toggle('active-input', !!this.value)">
+            <div class="weight-unit">kilogramos (kg)</div>
+          </div>
+          <button class="weight-btn" onclick="event.stopPropagation(); adjPeso(5)">+</button>
+        </div>
+        <div id="dose-preview"></div>
+        <div class="wizard-nav">
+          <button class="btn-back" onclick="acneBack()">←</button>
+          <button class="btn-next ready" onclick="showAcneResult()">Ver Tratamiento ✓</button>
+        </div>
+      </div>`;
+  }
+  content.innerHTML = html;
+  if (acneState.step === 5) updateDoseCalc();
+}
+
+function buildStep({ question, hint, type, id, options }) {
+  return `
+    <div class="card" style="border:none; background:transparent; padding:0;">
+      <div class="wizard-question">${question}</div>
+      <div class="wizard-hint">${hint}</div>
+      <div class="wizard-options">
+        ${options.map(o => `
+          <div class="wizard-option ${acneState[id] === o.val ? 'selected' : ''}"
+               onclick="selectAcne('${id}','${o.val}', this)">
+            <div class="opt-icon">${o.icon}</div>
+            <div style="flex:1"><div class="opt-label">${o.label}</div><div class="opt-sub">${o.sub}</div></div>
+            <div class="opt-check">${acneState[id] === o.val ? '✓' : ''}</div>
+          </div>`).join('')}
+      </div>
+      <div class="wizard-nav">
+        ${acneState.step > 1 ? '<button class="btn-back" onclick="acneBack()">←</button>' : ''}
+        <button class="btn-next ${acneState[id] ? 'ready' : ''}" id="btn-next-main" onclick="acneNext()">Continuar →</button>
+      </div>
+    </div>`;
+}
+
+function selectAcne(field, val, el) {
+  acneState[field] = val;
+  document.querySelectorAll('#acne-step-content .wizard-option').forEach(o => {
+    o.classList.remove('selected');
+    o.querySelector('.opt-check').textContent = '';
+  });
+  el.classList.add('selected');
+  el.querySelector('.opt-check').textContent = '✓';
+  const btn = document.getElementById('btn-next-main');
+  if (btn) { btn.classList.add('ready'); }
+}
+
+function toggleExtra(val, el) {
+  const idx = acneState.extras.indexOf(val);
+  if (idx >= 0) { acneState.extras.splice(idx, 1); el.classList.remove('selected'); el.querySelector('.opt-check').textContent = ''; }
+  else { acneState.extras.push(val); el.classList.add('selected'); el.querySelector('.opt-check').textContent = '✓'; }
+}
+
+function adjPeso(delta) {
+  const inp = document.getElementById('peso-input');
+  if (!inp) return;
+  let v = (parseFloat(inp.value) || 60) + delta;
+  v = Math.max(10, Math.min(200, v));
+  inp.value = v;
+  acneState.peso = v;
+  document.getElementById('w-wrap').classList.add('active-input');
+  updateDoseCalc();
+}
+
+function updateDoseCalc() {
+  const el = document.getElementById('dose-preview');
+  if (!el) return;
+  if (!acneState.peso) { el.innerHTML = ''; return; }
+  const p = acneState.peso;
+  const dMin = Math.round(p * 0.5);
+  const dMax = Math.round(p * 1);
+  const acumMin = Math.round(p * 120);
+  const acumMax = Math.round(p * 150);
+  const meses = Math.round(acumMin / (p * 0.8) * 10) / 10;
+  el.innerHTML = `
+    <div class="dose-calc">
+      <div class="dose-item"><div class="dose-label">Dosis diaria</div><div class="dose-value">${dMin}–${dMax}mg</div><div class="dose-sub">0.5–1 mg/kg/día</div></div>
+      <div class="dose-item"><div class="dose-label">Dosis acumulada meta</div><div class="dose-value">${acumMin}–${acumMax}mg</div><div class="dose-sub">120–150 mg/kg total</div></div>
+      <div class="dose-item"><div class="dose-label">Duración aprox.</div><div class="dose-value">~${meses} meses</div><div class="dose-sub">A 0.8mg/kg/día</div></div>
+    </div>`;
+}
+
+function acneNext() {
+  const required = ['sexo','tipo','gravedad'];
+  if (acneState.step <= 3 && !acneState[required[acneState.step-1]]) return;
+  if (acneState.step < TOTAL_STEPS) { acneState.step++; renderAcneStep(); document.querySelector('.content').scrollTop = 0; }
+}
+
+function acneBack() {
+  if (acneState.step > 1) { acneState.step--; renderAcneStep(); document.querySelector('.content').scrollTop = 0; }
+}
+
+function showAcneResult() {
+  document.getElementById('acne-wizard').style.display = 'none';
+  const panel = document.getElementById('acne-result-panel');
+  panel.style.display = 'block';
+  panel.innerHTML = buildAcneResult();
+  document.querySelector('.content').scrollTop = 0;
+}
+
+function buildAcneResult() {
+  const { sexo, tipo, gravedad, extras, peso } = acneState;
+  const esF = sexo === 'f';
+  const embarazada = extras.includes('embarazada');
+  const sop = extras.includes('sop');
+  const fallo = extras.includes('falloTrat');
+  const cicatrices = extras.includes('cicatrices');
+  const isotretPrevia = extras.includes('isotret_previa');
+
+  // Determine main treatment path
+  const esNodulo = tipo === 'nodulo';
+  const esModerado = tipo === 'inflam_mod' || gravedad === 'moderado';
+  const esLeve = tipo === 'inflam_leve' && gravedad !== 'severo';
+  const esComedo = tipo === 'no_inflam';
+  const isoIndic = esNodulo || gravedad === 'severo' || fallo || cicatrices;
+  const referir = isoIndic || sop || (cicatrices && gravedad === 'severo');
+
+  // Severity banner
+  let severityColor, severityBg, severityLabel, severityIcon;
+  if (isoIndic) { severityColor='#fca5a5'; severityBg='rgba(239,68,68,0.15)'; severityLabel='Acné Severo / Nódulo-Quístico'; severityIcon='🔴'; }
+  else if (esModerado) { severityColor='#fcd34d'; severityBg='rgba(245,158,11,0.12)'; severityLabel='Acné Inflamatorio Moderado'; severityIcon='🟠'; }
+  else if (esLeve) { severityColor='#93c5fd'; severityBg='rgba(59,130,246,0.1)'; severityLabel='Acné Inflamatorio Leve'; severityIcon='🟡'; }
+  else { severityColor='#6ee7b7'; severityBg='rgba(16,185,129,0.1)'; severityLabel='Acné No Inflamatorio (Comedonal)'; severityIcon='🟢'; }
+
+  let html = `
+    <!-- BANNER RESULTADO -->
+    <div style="background:${severityBg}; border:1px solid ${severityColor}40; border-radius:16px; padding:16px; margin-bottom:14px; text-align:center;">
+      <div style="font-size:36px;">${severityIcon}</div>
+      <div style="font-family:'DM Serif Display',serif; font-size:20px; color:${severityColor}; margin:8px 0 4px;">${severityLabel}</div>
+      <div style="font-size:11px; color:var(--muted);">AAD 2024 · EDF 2023 · GPC IMSS 2025</div>
+    </div>`;
+
+  // ===== TOPICAL BASE (always) =====
+  html += `
+    <div class="result-section">
+      <div class="result-header" style="background:rgba(16,185,129,0.08); border-bottom:1px solid var(--border);">
+        <span style="font-size:20px;">🧴</span>
+        <div><div style="font-weight:700;color:#fff;font-size:14px;">Tratamiento Tópico Base</div>
+        <div style="font-size:11px;color:var(--muted);">Siempre incluir — independiente de la gravedad</div></div>
+      </div>
+      <div class="result-body" style="padding-top:14px;">`;
+
+  if (esComedo) {
+    html += `
+        <div class="rx-line rx-green">
+          <div class="rx-drug">Retinoide Tópico — 1ª Línea</div>
+          <div class="rx-detail">• Adapaleno 0.1–0.3% gel/crema — noches, capa delgada<br>• Tretinoína 0.025–0.05% crema — noches<br>• <strong>Trifaroteno 0.005%</strong> crema (≥9 años) — Novedad 2025<br>📅 12 semanas mínimo antes de evaluar cambio</div>
+        </div>
+        <div class="rx-line">
+          <div class="rx-drug">Alternativas / Coadyuvantes</div>
+          <div class="rx-detail">• Ácido azelaico 15–20% gel — BID<br>• BPO 2.5–5% gel — mañanas (antirresistencia)</div>
+        </div>`;
+  } else {
+    html += `
+        <div class="rx-line rx-green">
+          <div class="rx-drug">Retinoide Tópico + BPO (base siempre)</div>
+          <div class="rx-detail">• Adapaleno 0.1–0.3% — noches + BPO 2.5–5% — mañanas<br>• Trifaroteno 0.005% — alternativa moderna (≥9 años)<br>⚠️ Aplicar FPS ≥30 diurno obligatorio</div>
+        </div>`;
+    if (!embarazada) {
+      html += `
+        <div class="rx-line">
+          <div class="rx-drug">Antibiótico Tópico (si lesiones inflamatorias)</div>
+          <div class="rx-detail">• Clindamicina 1% + BPO gel — combinación fija<br>• Eritromicina 2% + BPO gel<br>⚠️ <strong>Nunca monoterapia</strong> con antibiótico — siempre + BPO<br>📅 Máximo 12 semanas; suspender y continuar solo retinoide+BPO<br>• <strong>Clascoterone 1%</strong> crema — anti-androgénico tópico (alternativa 2021)</div>
+        </div>`;
+      if (esF && !embarazada) {
+        html += `
+        <div class="rx-line rx-cyan">
+          <div class="rx-drug">Dapsona 5–7.5% — Para piel sensible</div>
+          <div class="rx-detail">• Especialmente útil en mujeres adultas<br>• BID, sin fotosensibilización</div>
+        </div>`;
+      }
+    }
+  }
+  html += `</div></div>`;
+
+  // ===== SYSTEMIC if needed =====
+  if (esModerado && !isoIndic) {
+    html += `
+    <div class="result-section">
+      <div class="result-header" style="background:rgba(245,158,11,0.08); border-bottom:1px solid var(--border);">
+        <span style="font-size:20px;">💊</span>
+        <div><div style="font-weight:700;color:#fff;font-size:14px;">Antibiótico Sistémico</div>
+        <div style="font-size:11px;color:var(--muted);">Acné inflamatorio moderado — máx. 3–6 meses</div></div>
+      </div>
+      <div class="result-body" style="padding-top:14px;">
+        ${embarazada ? `<div class="warn-box">⚠️ Embarazo/lactancia: Evitar tetraciclinas. Consultar con especialista.</div>` : `
+        <div class="rx-line rx-yellow">
+          <div class="rx-drug">1ª Elección — Tetraciclinas</div>
+          <div class="rx-detail">• <strong>Doxiciclina</strong> 100mg/día VO con alimentos<br>• Minociclina 50–100mg/día (alternativa)<br>• <strong>Sarecicline</strong> 1.5mg/kg/día — nueva generación, menor resistencia</div>
+        </div>
+        <div class="rx-line">
+          <div class="rx-drug">2ª Elección — Trimetoprim-Sulfametoxazol</div>
+          <div class="rx-detail">• TMP-SMX 160/800mg c/12h × 3 meses<br>• Usar si alergia/contraindicación a tetraciclinas</div>
+        </div>`}
+        ${esF && !embarazada ? `
+        <div class="rx-line rx-cyan">
+          <div class="rx-drug">Opciones Hormonales (Mujeres)</div>
+          <div class="rx-detail">• <strong>Anticonceptivos orales combinados</strong> — etinilestradiol/noretindrona, etinilestradiol/norgestimato<br>• <strong>Espironolactona</strong> 50–200mg/día — especialmente si SOP<br>📅 Efecto visible a los 3–6 meses</div>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  // ===== ISOTRETINOÍNA =====
+  if (isoIndic) {
+    const dMin = peso ? Math.round(peso * 0.5) : '—';
+    const dMax = peso ? Math.round(peso * 1) : '—';
+    const acumMin = peso ? Math.round(peso * 120) : '—';
+    const acumMax = peso ? Math.round(peso * 150) : '—';
+    html += `
+    <div class="result-section" style="border-color:rgba(239,68,68,0.3);">
+      <div class="result-header" style="background:rgba(239,68,68,0.1); border-bottom:1px solid rgba(239,68,68,0.2);">
+        <span style="font-size:20px;">☢️</span>
+        <div><div style="font-weight:700;color:#fca5a5;font-size:14px;">Isotretinoína Sistémica</div>
+        <div style="font-size:11px;color:var(--muted);">Indicación formal — protocolo iPRESA/iPLEDGE 2026</div></div>
+      </div>
+      <div class="result-body" style="padding-top:14px;">
+        ${embarazada ? `<div class="warn-box">🚫 CONTRAINDICADA EN EMBARAZO (Categoría X). Referir a Dermatología para manejo alternativo urgente.</div>` : `
+        <div class="rx-line rx-red">
+          <div class="rx-drug">Dosis Recomendada</div>
+          <div class="rx-detail">
+            • Inicial: <strong>${dMin}mg/día</strong> (0.5 mg/kg) — aumentar progresivamente<br>
+            • Meta: <strong>${dMax}mg/día</strong> (1 mg/kg/día)<br>
+            • Dosis acumulada objetivo: <strong>${acumMin}–${acumMax}mg</strong> (120–150 mg/kg)<br>
+            ${peso ? `• Con peso de ${peso}kg` : '• Ingresa el peso en el paso anterior para ver dosis exactas'}
+          </div>
+        </div>
+        <div class="rx-line">
+          <div class="rx-drug">Monitoreo Obligatorio</div>
+          <div class="rx-detail">• Perfil lipídico + función hepática — basal y c/4 semanas<br>• ${esF ? 'Prueba de embarazo mensual (2 métodos anticonceptivos)' : 'Hemograma si síntomas'}<br>• Evaluar depresión/ansiedad en cada consulta<br>• No combinar con tetraciclinas (riesgo HIC)</div>
+        </div>
+        ${esF ? `
+        <div class="warn-box">
+          🤰 <strong>Programa iPRESA / iPLEDGE:</strong><br>
+          Firmar consentimiento · 2 métodos anticonceptivos activos · Prueba de embarazo (-) antes de iniciar y mensual · Esperar 1 mes post-término antes de embarazo.
+        </div>` : ''}
+        `}
+      </div>
+    </div>`;
+  }
+
+  // ===== HORMONAL for women =====
+  if (esF && !isoIndic && !esModerado && !esComedo && !embarazada && (sop || gravedad === 'leve')) {
+    html += `
+    <div class="result-section">
+      <div class="result-header" style="background:rgba(6,182,212,0.08); border-bottom:1px solid var(--border);">
+        <span style="font-size:20px;">⚡</span>
+        <div><div style="font-weight:700;color:#fff;font-size:14px;">Opción Hormonal (Mujer)</div></div>
+      </div>
+      <div class="result-body" style="padding-top:14px;">
+        <div class="rx-line rx-cyan">
+          <div class="rx-drug">Espironolactona 25–100mg/día</div>
+          <div class="rx-detail">• Primera opción si SOP o hiperandrogenismo<br>• Monitorear K⁺ sérico al inicio<br>• Efecto visible a 3–6 meses</div>
+        </div>
+        <div class="rx-line rx-cyan">
+          <div class="rx-drug">Anticonceptivos Orales Combinados</div>
+          <div class="rx-detail">• Etinilestradiol/noretindrona 1mg<br>• Etinilestradiol/norgestimato 0.25mg<br>• Evaluar contraindicaciones cardiovasculares</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ===== SKINCARE =====
+  html += `
+    <div class="result-section">
+      <div class="result-header" style="background:rgba(59,130,246,0.06); border-bottom:1px solid var(--border);">
+        <span style="font-size:20px;">💡</span>
+        <div><div style="font-weight:700;color:#fff;font-size:14px;">Skincare y Medidas Generales</div></div>
+      </div>
+      <div class="result-body" style="padding-top:14px;">
+        <div class="info-box">
+          🧼 Limpieza suave BID (sin frotar) · Hidratante no comedogénico · FPS ≥30 diario (incluso con retinoides) · No manipular lesiones · Dieta: reducir lácteos y azúcares simples (evidencia moderada)
+        </div>
+        ${cicatrices ? `
+        <div class="rx-line rx-cyan">
+          <div class="rx-drug">Manejo de Cicatrices (según disponibilidad)</div>
+          <div class="rx-detail">• Microagujas / Radiofrecuencia — cicatrices atróficas<br>• Láser fraccionado CO₂ o 1450nm<br>• Peelings químicos (AHA/BHA) — cicatrices superficiales<br>• Rellenos (ácido hialurónico) — cicatrices deprimidas tipo rolling<br>• Corticoides intralesionales — queloides/hipertróficas</div>
+        </div>` : ''}
+      </div>
+    </div>`;
+
+  // ===== REFERENCIA =====
+  if (referir) {
+    html += `
+    <div class="result-section" style="border-color:rgba(239,68,68,0.3);">
+      <div class="result-header" style="background:rgba(239,68,68,0.1); border-bottom:1px solid rgba(239,68,68,0.2);">
+        <span style="font-size:20px;">🏥</span>
+        <div><div style="font-weight:700;color:#fca5a5;font-size:14px;">Referencia a Dermatología</div></div>
+      </div>
+      <div class="result-body" style="padding-top:14px;">
+        <div class="warn-box">
+          Se recomienda referencia por:<br>
+          ${isoIndic ? '• Acné severo/nódulo-quístico (prescripción isotretinoína)<br>' : ''}
+          ${fallo ? '• Fallo a 2 o más líneas de tratamiento<br>' : ''}
+          ${cicatrices && gravedad === 'severo' ? '• Cicatrices severas activas<br>' : ''}
+          ${sop ? '• Sospecha de SOP / hiperandrogenismo — también endocrinología<br>' : ''}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ===== RESET BUTTON =====
+  html += `
+    <div style="display:flex; gap:10px; margin-top:4px;">
+      <button class="btn btn-primary" style="margin-top:0;" onclick="initAcneWizard(); document.getElementById('acne-wizard').style.display='block'; document.getElementById('acne-result-panel').style.display='none'; document.querySelector('.content').scrollTop=0;">
+        ↺ Nueva Evaluación
+      </button>
+    </div>
+    <div style="font-size:10px; color:var(--muted); text-align:center; margin-top:12px; line-height:1.6;">
+      Basado en: AAD Guidelines 2024 · EDF Guidelines 2023 · GPC IMSS/SS 2025<br>No sustituye el criterio clínico del médico tratante.
+    </div>`;
+
+  return html;
+}
+
+// ============ INIT ============
+renderChecks('iras-checks', irasData['menor2']);
+renderChecks('edas-checks', edasData);
+renderChecks('deshid-checks', deshidData);
+initAcneWizard();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
